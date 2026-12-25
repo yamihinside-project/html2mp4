@@ -5,9 +5,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - name: Cek file proyek
+      - name: Ekstrak Project.zip
         run: |
-          find . -type f -not -path './.git/*'
+          unzip -o Project.zip -x '.github/*'
           test -f settings.gradle.kts
           test -f app/build.gradle.kts
       - uses: actions/setup-java@v5
