@@ -5,17 +5,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -q project.zip -d proj
       - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.7'
-      - run: gradle assembleDebug --no-daemon
-        working-directory: proj
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v3
+        with: { gradle-version: "8.7" }
+      - name: Bongkar zip
+        run: |
+          ls -la
+          f=$(find . -maxdepth 1 -iname 'project.zip' | head -n 1)
+          test -n "$f" || { echo "project.zip tidak ada di repo"; exit 1; }
+          unzip -oq "$f" -d src
+          grep -q "Renderer v1.5" src/app/src/main/java/com/html2mp4/MainActivity.kt || { echo "zip masih versi lama"; exit 1; }
+      - name: Build APK
+        run: cd src && gradle :app:assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: app-debug
-          path: proj/app/build/outputs/apk/debug/app-debug.apk
+          name: html2mp4-apk
+          path: src/app/build/outputs/apk/debug/app-debug.apk
